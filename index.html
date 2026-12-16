@@ -902,11 +902,12 @@ function snapOf(){
   o.profile=JSON.stringify(rowP());
   return o;
 }
+function dbErr(where,er){const x=new Error((er&&er.message)||String(er));x.code=er&&er.code;x.where=where;return x;}
 async function fetchAll(tbl){
   const out=[];
   for(let from=0;;from+=1000){
     const r=await SB.from(tbl).select('*').order('created_at',{ascending:true}).order('id',{ascending:true}).range(from,from+999);
-    if(r.error)throw r.error;
+    if(r.error)throw dbErr(tbl,r.error);
     out.push(...r.data);if(r.data.length<1000)break;
   }
   return out;
@@ -914,9 +915,9 @@ async function fetchAll(tbl){
 async function pull(){
   const me=CLOUD.user;
   const pr=await SB.from('profiles').select('*').eq('id',me.id).maybeSingle();
-  if(pr.error)throw pr.error;
+  if(pr.error)throw dbErr('profiles',pr.error);
   let p=pr.data;
-  if(!p){const ins=await SB.from('profiles').insert({id:me.id,email:me.email,language:S.lang,theme:S.theme,preferred_currency:S.defCur}).select().single();if(ins.error)throw ins.error;p=ins.data;}
+  if(!p){const ins=await SB.from('profiles').insert({id:me.id,email:me.email,language:S.lang,theme:S.theme,preferred_currency:S.defCur}).select().single();if(ins.error)throw dbErr('profiles insert',ins.error);p=ins.data;}
   const [v,e,f,r]=await Promise.all([fetchAll('vehicles'),fetchAll('expenses'),fetchAll('fuel_entries'),fetchAll('reminders')]);
   let prefs={};try{prefs=JSON.parse(localStorage.getItem(PREFK)||'{}')||{};}catch(x){}
   const vehicles=v.map(fromV);
@@ -1024,7 +1025,7 @@ async function enterCloud(user){
   if(UI.entering)return;
   UI.entering=true;CLOUD={user:user};SNAP=null;UI.booting=true;UI.loadErr=false;render();
   try{await pull();UI.sync='ok';}
-  catch(e){UI.loadErr=true;}
+  catch(e){UI.loadErr=true;UI.loadErrMsg=((e&&e.where)?e.where+': ':'')+((e&&e.code)?e.code+' ':'')+((e&&e.message)||String(e));}
   UI.booting=false;UI.entering=false;render();
 }
 function leaveCloud(){
@@ -1069,7 +1070,7 @@ function bootCloud(){
 function vGate(g){
   const brand='<div class="top"><div><div class="brand">CarCost <b>RO</b></div><div class="tag">'+esc(t('app.tag'))+'</div></div></div>';
   if(g==='boot')return brand+'<div class="card empty"><p>'+esc(t('a.loading'))+'</p></div>';
-  if(g==='err')return brand+'<div class="card empty"><p>'+esc(t('a.loadFail'))+'</p><div class="btns" style="width:100%"><button class="btn primary" data-act="retryLoad">'+esc(t('a.retry'))+'</button><button class="btn" data-act="signOut">'+esc(t('a.signOut'))+'</button></div></div>';
+  if(g==='err')return brand+'<div class="card empty"><p>'+esc(t('a.loadFail'))+'</p>'+(UI.loadErrMsg?'<p class="small muted" style="overflow-wrap:anywhere;font-family:ui-monospace,Menlo,monospace">'+esc(UI.loadErrMsg)+'</p>':'')+'<div class="btns" style="width:100%"><button class="btn primary" data-act="retryLoad">'+esc(t('a.retry'))+'</button><button class="btn" data-act="signOut">'+esc(t('a.signOut'))+'</button></div></div>';
   const langSeg='<div class="seg" role="group" aria-label="Language"><button data-act="authLang" data-v="ro" aria-pressed="'+(S.lang==='ro')+'">Română</button><button data-act="authLang" data-v="en" aria-pressed="'+(S.lang==='en')+'">English</button></div>';
   const msg=(AUTHV.err?'<div class="alert" role="alert">'+esc(AUTHV.err)+'</div>':'')+(AUTHV.msg?'<div class="demo" role="status">'+esc(AUTHV.msg)+'</div>':'');
   const busy=AUTHV.busy?' disabled':'';
