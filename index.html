@@ -129,6 +129,7 @@ input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--bad)}
 #toast{position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .toast{background:var(--fg);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:500;font-size:14px;max-width:420px;animation:up .2s ease-out}
 .toast.bad{background:var(--bad);color:#fff}
+.plist{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:8px;font-size:14px}.plist li{display:flex;gap:8px;align-items:flex-start}.plist li svg{flex:none;margin-top:2px;color:var(--ok)}.plist li span{min-width:0}.plan{display:flex;flex-direction:column;gap:4px}.plan .pr{font-size:24px}.plan .pr small{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0}
 .dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:15px}.dl dt{color:var(--muted)}.dl dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:500}
 @media (prefers-reduced-motion: reduce){.panel,.toast{animation:none}}
 </style>
@@ -304,7 +305,14 @@ const DICT={ro:{},en:{}};
 ['s.wipe','Șterge toate datele de pe acest dispozitiv','Delete all data on this device'],['s.loadDemo','Încarcă datele demo','Load demo data'],
 ['d.oil','Schimb ulei și filtre','Oil and filter change'],['d.brakes','Plăcuțe de frână față','Front brake pads'],['d.tires','Anvelope de iarnă (set 4)','Winter tires (set of 4)'],['d.rca','Asigurare RCA','RCA insurance'],
 ['d.itp','ITP','Technical inspection (ITP)'],['d.vignette','Rovinietă 12 luni','Road vignette, 12 months'],['d.parking','Parcare','Parking'],['d.wash','Spălătorie auto','Car wash'],['d.mats','Covorașe auto','Floor mats'],['d.wipers','Ștergătoare','Wiper blades'],
-['unit.km','km','km'],['a.login','Autentificare','Sign in'],['a.signup','Creează cont','Create account'],['a.forgot','Ai uitat parola?','Forgot password?'],['a.forgot2','Resetare parolă','Reset password'],
+['unit.km','km','km'],['pl.view','Vezi planurile','See plans'],['pl.title','Planuri','Plans'],['pl.mine','Planul meu','My plan'],['pl.free','Free','Free'],['pl.premium','Premium','Premium'],['pl.pro','Pro','Pro'],
+['pl.perMonth','/lună','/month'],['pl.current','Planul tău','Your plan'],['pl.soon','în curând','coming soon'],
+['pl.limit','Planul Free include o singură mașină. Cu Premium vei putea adăuga mai multe.','The Free plan includes one vehicle. With Premium you will be able to add more.'],
+['pl.f.one','O mașină','One vehicle'],['pl.f.track','Evidența cheltuielilor și a alimentărilor','Expense and fuel tracking'],['pl.f.cpk','Cost pe km și consum','Cost per km and consumption'],
+['pl.f.multi','Mașini multiple','Multiple vehicles'],['pl.f.stats','Statistici avansate','Advanced statistics'],['pl.f.pdf','Rapoarte și export PDF','Reports and PDF export'],['pl.f.hist','Istoric complet','Full history'],
+['pl.f.all','Tot ce include Premium','Everything in Premium'],['pl.f.analysis','Analize avansate','Advanced analysis'],['pl.f.compare','Comparații între mașini','Vehicle comparison'],['pl.f.alerts','Alerte inteligente','Smart alerts'],
+['pl.notify','Anunță-mă','Notify me'],['pl.notified','Mulțumim. Te anunțăm când este disponibil.','Thanks. We will let you know when it is available.'],['pl.needAcct','Autentifică-te ca să fii anunțat.','Sign in to be notified.'],
+['pl.noPay','Plata nu este disponibilă încă și nu se percepe nicio taxă.','Payment is not available yet and you are not charged anything.'],['a.login','Autentificare','Sign in'],['a.signup','Creează cont','Create account'],['a.forgot','Ai uitat parola?','Forgot password?'],['a.forgot2','Resetare parolă','Reset password'],
 ['a.email','Email','Email'],['a.password','Parolă','Password'],['a.passHint','Minimum 8 caractere.','At least 8 characters.'],['a.name','Nume (opțional)','Name (optional)'],
 ['a.goLogin','Autentificare','Sign in'],['a.submitLogin','Intră în cont','Sign in'],['a.submitSignup','Creează contul','Create account'],['a.submitForgot','Trimite linkul de resetare','Send reset link'],
 ['a.haveAcct','Ai deja cont? Autentifică-te','Already have an account? Sign in'],['a.noAcct','Nu ai cont? Creează unul','No account? Create one'],['a.back','Înapoi la autentificare','Back to sign in'],
@@ -726,6 +734,7 @@ function saveVehicle(){
   let pc=null;if(val('vf-pprice')){pc=Calc.toScaled(val('vf-pprice'),100);if(pc==null)E('vf-pprice',t('e.num'));}
   if(bad){firstErr(bad);return;}
   const o={make,model,year:yr,generation:val('vf-gen'),trim:val('vf-trim'),engine:val('vf-engine'),displacement:intOrNull(val('vf-disp')),hp:intOrNull(val('vf-hp')),fuelType:val('vf-fuel'),transmission:val('vf-trans'),drivetrain:val('vf-drive'),reg:val('vf-reg').toUpperCase(),vin,odo,purchaseDate:val('vf-pdate'),purchaseC:pc,currency:val('vf-cur'),image:SH.img||''};
+  if(!SH.id&&!canAddVehicle()){closeSheet();openPlans('limit');return;}
   if(SH.id){Object.assign(veh(SH.id),o);}else{o.id=uid();S.vehicles.push(o);S.sel=o.id;}
   save();closeSheet();render();toast(t('toast.saved'));
 }
@@ -869,7 +878,7 @@ function openSettings(){
   const body='<div class="fld"><span class="lbl">'+esc(t('s.theme'))+'</span>'+seg('setTheme',S.theme,[['system',t('s.system')],['light',t('s.light')],['dark',t('s.dark')]])+'</div>'+
    '<div class="fld"><span class="lbl">'+esc(t('s.lang'))+'</span>'+seg('setLang',S.lang,[['ro','Română'],['en','English']])+'</div>'+
    fld('sf-cur',esc(t('s.defCur')),sel('sf-cur',CURS.map(c=>[c,c]),S.defCur,'data-ch="defCur"'))+
-   accountBlock()+
+   '<button class="btn" data-act="plans" style="flex:none;width:100%">'+esc(t('pl.view'))+'</button>'+accountBlock()+
    '<p class="small muted">CarCost RO · v0.2</p>';
   openSheet(t('s.title'),body,'<button class="btn primary" data-act="close">'+esc(t('close'))+'</button>');
 }
@@ -926,7 +935,7 @@ async function pull(){
   S={v:1,demo:false,vehicles,expenses:e.map(fromE),fuel:f.map(fromF),reminders:r.map(fromR),
      lang:p.language==='en'?'en':'ro',theme:['light','dark'].includes(p.theme)?p.theme:'system',defCur:(p.preferred_currency||'RON').trim(),
      sel:(prefs.sel&&vehicles.some(x=>x.id===prefs.sel))?prefs.sel:(vehicles[0]?vehicles[0].id:null),
-     period:prefs.period||'m6',from:prefs.from||'',to:prefs.to||''};
+     period:prefs.period||'m6',from:prefs.from||'',to:prefs.to||'',plan:p.plan==='premium'?'premium':'free'};
   SNAP=snapOf();
   UI.hVeh='all';applyTheme();
 }
@@ -1096,12 +1105,35 @@ function vGate(g){
 function accountBlock(){
   if(CLOUD){
     const st=UI.sync==='err'?t('a.sync.err'):UI.sync==='busy'?t('a.sync.busy'):t('a.sync.ok');
-    return '<div class="sect">'+esc(t('a.account'))+'</div><dl class="dl"><dt>'+esc(t('a.signedAs'))+'</dt><dd>'+esc(CLOUD.user.email||'')+'</dd><dt>'+esc(t('a.sync'))+'</dt><dd>'+esc(st)+'</dd></dl><p class="small muted">'+esc(t('a.cloudNote'))+'</p>'+
+    return '<div class="sect">'+esc(t('a.account'))+'</div><dl class="dl"><dt>'+esc(t('a.signedAs'))+'</dt><dd>'+esc(CLOUD.user.email||'')+'</dd><dt>'+esc(t('pl.mine'))+'</dt><dd>'+esc(planLabel())+'</dd><dt>'+esc(t('a.sync'))+'</dt><dd>'+esc(st)+'</dd></dl><p class="small muted">'+esc(t('a.cloudNote'))+'</p>'+
       '<div class="btns" style="flex-wrap:wrap"><button class="btn" data-act="signOut">'+esc(t('a.signOut'))+'</button><button class="btn danger" data-act="delAcct" data-del="1">'+ic('trash',18)+esc(t('a.delAcct'))+'</button></div><p class="hint">'+esc(t('a.delWarn'))+'</p>';
   }
   return '<div class="sect">'+esc(t('s.data'))+'</div><p class="small muted">'+esc(t('s.local'))+'</p>'+
     (HAS?'<button class="btn primary" data-act="showAuth" style="flex:none;width:100%">'+esc(t('a.signIn'))+'</button>':'')+
     '<div class="btns" style="flex-wrap:wrap"><button class="btn" data-act="loadDemo">'+esc(t('s.loadDemo'))+'</button><button class="btn danger" data-act="wipe" data-del="1">'+ic('trash',18)+esc(t('s.wipe'))+'</button></div>';
+}
+
+/* ---------- plans ---------- */
+const planOf=()=>S.plan==='premium'?'premium':'free';
+const planLabel=()=>t('pl.'+planOf());
+function canAddVehicle(){return !CLOUD||planOf()==='premium'||S.vehicles.length<1;}
+function openPlans(reason){
+  const cu=S.lang==='ro'?'lei':'RON',cur=planOf();
+  const price=n=>'<div class="num pr">'+esc(num(n,2))+' <small>'+esc(cu+t('pl.perMonth'))+'</small></div>';
+  const list=a=>'<ul class="plist">'+a.map(f=>'<li>'+ic('check',16)+'<span>'+esc(t(f[0]))+(f[1]?' <span class="pill warn">'+esc(t('pl.soon'))+'</span>':'')+'</span></li>').join('')+'</ul>';
+  const card=(id,name,pr,feats,soonPill)=>'<div class="card plan"><div class="sec-h" style="margin:0"><h2>'+esc(name)+'</h2>'+(cur===id?'<span class="pill ok">'+esc(t('pl.current'))+'</span>':soonPill?'<span class="pill warn">'+esc(t('pl.soon'))+'</span>':'')+'</div>'+pr+list(feats)+
+    (id==='free'||cur===id?'':'<button class="btn" data-act="notifyPlan" data-v="'+id+'" style="flex:none;margin-top:12px">'+ic('bell',18)+esc(t('pl.notify'))+'</button>')+'</div>';
+  const body=(reason==='limit'?'<div class="alert" role="status">'+esc(t('pl.limit'))+'</div>':'')+
+    card('free',t('pl.free'),'<div class="num pr">0 <small>'+esc(cu)+'</small></div>',[['pl.f.one'],['pl.f.track'],['pl.f.cpk']])+
+    card('premium',t('pl.premium'),price(14.99),[['pl.f.multi'],['pl.f.stats',1],['pl.f.pdf',1],['pl.f.hist',1]])+
+    card('pro',t('pl.pro'),price(29.99),[['pl.f.all'],['pl.f.analysis',1],['pl.f.compare',1],['pl.f.alerts',1]],true)+
+    '<p class="hint">'+esc(t('pl.noPay'))+'</p>';
+  openSheet(t('pl.title'),body,'<button class="btn primary" data-act="close">'+esc(t('close'))+'</button>');
+}
+async function notifyPlan(plan){
+  if(!CLOUD){toast(t('pl.needAcct'),'bad');return;}
+  try{const r=await SB.from('plan_interest').upsert({user_id:CLOUD.user.id,plan:plan});if(r.error)throw r.error;toast(t('pl.notified'));}
+  catch(e){toast(t('a.generic'),'bad');}
 }
 
 /* ---------- events ---------- */
@@ -1122,7 +1154,7 @@ const ACT={
   pickVeh(){openVehPicker();},
   setVeh(el){S.sel=el.dataset.v;save();closeSheet();render();},
   period(el){S.period=el.dataset.v;save();render();},
-  addExpense(){openExpense();},addFuel(){openFuel();},addVehicle(){openVehicle();},editVehicle(el){openVehicle(el.dataset.id);},
+  addExpense(){openExpense();},addFuel(){openFuel();},addVehicle(){if(!canAddVehicle()){closeSheet();openPlans('limit');return;}openVehicle();},plans(){openPlans();},notifyPlan(el){notifyPlan(el.dataset.v);},editVehicle(el){openVehicle(el.dataset.id);},
   addRem(){openRem();},editRem(el){openRem(el.dataset.id);},doneRem(el){completeReminder(el.dataset.id);},
   viewTx(el){openTx(el.dataset.id);},
   editExp(el){openExpense(el.dataset.id);},editFuelFromTx(el){openFuel(el.dataset.id);},
@@ -1171,7 +1203,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['ho
 document.addEventListener('submit',e=>{const k=e.target.dataset&&e.target.dataset.submit;if(!k)return;e.preventDefault();if(k==='auth')authSubmit();else if(k==='recovery')recoverySubmit();});
 applyTheme();
 {const h=location.hash.slice(1);if(['home','fuel','expenses','history','garage'].includes(h))UI.tab=h;}
-if(window.CARCOST_TEST)window.CARCOST_TEST.api={S:()=>S,save,render,enterCloud,snap:()=>SNAP,ui:()=>UI,sync:()=>runSyncNow(),t,go};
+if(window.CARCOST_TEST)window.CARCOST_TEST.api={canAdd:()=>canAddVehicle(),openPlans,notify:notifyPlan,S:()=>S,save,render,enterCloud,snap:()=>SNAP,ui:()=>UI,sync:()=>runSyncNow(),t,go};
 if(HAS)bootCloud();else render();
 })();
 </script>
