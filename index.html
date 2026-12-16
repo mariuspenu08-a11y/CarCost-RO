@@ -130,6 +130,14 @@ input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--bad)}
 .toast{background:var(--fg);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:500;font-size:14px;max-width:420px;animation:up .2s ease-out}
 .toast.bad{background:var(--bad);color:#fff}
 .list a.row{color:inherit;text-decoration:none}.legal h3{font-size:16px;font-weight:600;margin:20px 0 6px}.legal p{margin:0;font-size:15px;line-height:1.6}.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:14px;font-size:16px;line-height:1.5}.steps li::marker{font-weight:700;color:var(--accent-ink)}
+#report{position:fixed;inset:0;z-index:90;overflow:auto;background:#fff;color:#111;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+#report .rp-bar{display:flex;gap:12px;position:sticky;top:0;background:#fff;padding:8px 0;z-index:1}#report .rp-bar .btn{flex:1}
+#report .rp-hint{font-size:12px;color:#555;margin:4px 0 16px}
+.rp-doc{max-width:760px;margin:0 auto;font-size:13px;line-height:1.5;color:#111}.rp-doc h1{font-size:22px;margin:0 0 6px}.rp-doc h2{font-size:14px;margin:22px 0 6px;text-transform:uppercase;letter-spacing:.05em;color:#267BE8}
+.rp-sub{color:#444;margin-bottom:8px}.rp-doc table{width:100%;border-collapse:collapse}.rp-doc td,.rp-doc th{padding:5px 6px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}.rp-doc th{font-size:11px;text-transform:uppercase;color:#555}
+.rp-doc .r{text-align:right;white-space:nowrap}.rp-doc .lst{font-size:12px}.rp-note{font-size:11px;color:#555;margin-top:10px}.rp-doc tr{break-inside:avoid}.rp-doc thead{display:table-header-group}
+@media print{body.rp-on>*:not(#report){display:none!important}body.rp-on{background:#fff!important}#report{position:static;overflow:visible;padding:0}#report .rp-bar,#report .rp-hint{display:none}@page{margin:14mm}}
+.grid3 .v{font-size:15px;white-space:nowrap}
 .plist{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:8px;font-size:14px}.plist li{display:flex;gap:8px;align-items:flex-start}.plist li svg{flex:none;margin-top:2px;color:var(--ok)}.plist li span{min-width:0}.plan{display:flex;flex-direction:column;gap:4px}.plan .pr{font-size:24px}.plan .pr small{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0}
 .dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:15px}.dl dt{color:var(--muted)}.dl dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:500}
 @media (prefers-reduced-motion: reduce){.panel,.toast{animation:none}}
@@ -294,13 +302,15 @@ const DICT={ro:{},en:{}};
 ['dr.fwd','Față (FWD)','Front (FWD)'],['dr.rwd','Spate (RWD)','Rear (RWD)'],['dr.awd','Integrală (AWD)','All-wheel (AWD)'],['dr.4wd','4x4','4x4'],
 ['r.new','Memento nou','New reminder'],['r.edit','Editează mementoul','Edit reminder'],['r.type','Activitate','Activity'],['r.custom','Titlu personalizat (opțional)','Custom title (optional)'],['r.desc','Descriere (opțional)','Description (optional)'],
 ['r.dueDate','Scadență (dată)','Due date'],['r.dueOdo','Scadență (km)','Due odometer (km)'],['r.repMonths','Repetă la (luni)','Repeat every (months)'],['r.repKm','Repetă la (km)','Repeat every (km)'],
-['r.notify','Notifică înainte (zile)','Notify before (days)'],['r.notifyKm','Notifică înainte (km)','Notify before (km)'],['r.inApp','Mementourile apar în aplicație. Notificările push vin într-o versiune viitoare.','Reminders show inside the app. Push notifications come in a later version.'],
+['r.notify','Notifică înainte (zile)','Notify before (days)'],['r.notifyKm','Notifică înainte (km)','Notify before (km)'],['r.inApp','Mementourile apar în aplicație, pe ecranul Acasă. Pentru o notificare pe telefon, adaugă scadența în calendar.','Reminders show inside the app, on the Home screen. For a phone notification, add the due date to your calendar.'],
+['r.ics','Adaugă în calendar','Add to calendar'],['r.icsNeed','Setează mai întâi o dată scadentă.','Set a due date first.'],['r.icsDone','Fișier calendar creat. Confirmă adăugarea.','Calendar file created. Confirm to add it.'],['r.alertTitle','Scadențe care necesită atenție','Due dates that need attention'],
+
 ['r.done','Marchează ca făcut','Mark as done'],['r.overdue','Întârziat','Overdue'],['r.soon','În curând','Soon'],['r.inDays','în {n} zile','in {n} days'],['r.today','astăzi','today'],['r.daysAgo','acum {n} zile','{n} days ago'],
 ['r.inKm','în {n} km','in {n} km'],['r.kmOver','depășit cu {n} km','{n} km over'],['r.empty','Niciun memento activ.','No active reminders.'],['r.completed','Finalizat','Completed'],
 ['rp.oil','Schimb ulei motor','Engine oil change'],['rp.oilf','Filtru ulei','Oil filter'],['rp.air','Filtru aer','Air filter'],['rp.cabin','Filtru habitaclu','Cabin filter'],['rp.fuelf','Filtru combustibil','Fuel filter'],
 ['rp.pads','Plăcuțe de frână','Brake pads'],['rp.discs','Discuri de frână','Brake discs'],['rp.tires','Anvelope','Tires'],['rp.trans','Service transmisie','Transmission service'],['rp.coolant','Lichid de răcire','Coolant'],
 ['rp.plugs','Bujii','Spark plugs'],['rp.itp','ITP (inspecție tehnică)','ITP (technical inspection)'],['rp.rca','RCA (asigurare obligatorie)','RCA (liability insurance)'],['rp.casco','CASCO','CASCO (comprehensive insurance)'],
-['rp.tax','Taxă rutieră','Road tax'],['rp.other','Altă activitate','Other activity'],
+['rp.tax','Taxă rutieră','Road tax'],['rp.vignette','Rovinietă','Road vignette'],['rp.other','Altă activitate','Other activity'],
 ['s.title','Setări','Settings'],['s.theme','Temă','Theme'],['s.system','Sistem','System'],['s.light','Luminoasă','Light'],['s.dark','Întunecată','Dark'],['s.lang','Limbă','Language'],['s.defCur','Monedă implicită pentru vehicule noi','Default currency for new vehicles'],
 ['s.data','Date','Data'],['s.local','Datele sunt salvate doar pe acest dispozitiv (mod demo). Conturile și sincronizarea apar după conectarea la Supabase.','Data is stored on this device only (demo mode). Accounts and sync arrive once Supabase is connected.'],
 ['s.wipe','Șterge toate datele de pe acest dispozitiv','Delete all data on this device'],['s.loadDemo','Încarcă datele demo','Load demo data'],
@@ -309,11 +319,22 @@ const DICT={ro:{},en:{}};
 ['unit.km','km','km'],['pl.choose','Treci la Premium','Go Premium'],['pl.monthly','Lunar','Monthly'],['pl.yearly','Anual','Yearly'],['pl.save','economisești {n}%','save {n}%'],['pl.manage','Gestionează abonamentul','Manage subscription'],
 ['pl.renews','Se reînnoiește la {d}','Renews on {d}'],['pl.opening','Se deschide pagina de plată…','Opening the payment page…'],['pl.thanks','Mulțumim! Se activează Premium…','Thank you! Activating Premium…'],['pl.active','Premium este activ.','Premium is active.'],
 ['pl.cancelNote','Poți anula oricând. Plata este procesată de Stripe.','You can cancel any time. Payment is processed by Stripe.'],['pl.signFirst','Autentifică-te ca să treci la Premium.','Sign in to go Premium.'],['pl.payFail','Nu s-a putut deschide plata. Încearcă din nou.','Could not open the payment page. Try again.'],['set.info','Informații','Information'],['in.how','Instalează pe iPhone','Install on iPhone'],['in.banner','Instalează CarCost RO pe telefon','Install CarCost RO on your phone'],['in.bannerText','Se deschide pe tot ecranul, ca o aplicație, direct de pe ecranul principal.','It opens full screen like an app, straight from your Home Screen.'],['in.show','Arată-mi cum','Show me how'],['in.later','Nu acum','Not now'],['in.play','Descarcă din Google Play','Get it on Google Play'],['in.playText','Instalează aplicația pentru Android din magazin.','Install the Android app from the store.'],['lg.agree','Prin continuare accepți Termenii și Politica de confidențialitate.','By continuing you accept the Terms and the Privacy policy.'],['pl.view','Vezi planurile','See plans'],['pl.title','Planuri','Plans'],['pl.mine','Planul meu','My plan'],['pl.free','Free','Free'],['pl.premium','Premium','Premium'],['pl.pro','Pro','Pro'],
+['pl.feat','Această funcție este inclusă în Premium.','This feature is included in Premium.'],['pl.f.hist2','Istoric complet (Free: ultimele 12 luni)','Full history (Free: last 12 months)'],
+['st.title','Statistici avansate','Advanced statistics'],['st.open','Statistici avansate','Advanced statistics'],['st.openSub','Categorii, medii, comparații','Categories, averages, comparisons'],
+['st.byCat','Pe categorii','By category'],['st.avgMonth','Medie lunară','Monthly average'],['st.avgDay','Medie zilnică','Daily average'],['st.topMonth','Cea mai scumpă lună','Most expensive month'],
+['st.prev','Față de perioada anterioară','Versus the previous period'],['st.noPrev','Nu există date în perioada anterioară','No data in the previous period'],['st.more','mai mult','higher'],['st.less','mai puțin','lower'],
+['st.fuelPrice','Prețul combustibilului','Fuel price'],['st.min','Minim','Lowest'],['st.max','Maxim','Highest'],['st.avg','Mediu','Average'],['st.best','Cel mai bun consum','Best consumption'],['st.worst','Cel mai slab consum','Worst consumption'],
+['st.cmp','Comparație între mașini','Vehicle comparison'],['st.empty','Nu sunt cheltuieli în perioada aleasă.','No expenses in the selected period.'],['st.period','Perioadă','Period'],
+['rp.open','Raport PDF','PDF report'],['rp.openSub','Salvează sau printează','Save or print'],['rp.title','Raport de costuri','Cost report'],['rp.save','Salvează ca PDF','Save as PDF'],['rp.hintPdf','În fereastra de tipărire alege „Salvează ca PDF” sau, pe iPhone, apasă Partajează și apoi „Salvează în Fișiere”.','In the print window choose "Save as PDF" or, on iPhone, tap Share and then "Save to Files".'],
+['rp.generated','Generat la','Generated on'],['rp.summary','Rezumat','Summary'],['rp.total','Total cheltuieli','Total expenses'],['rp.records','Înregistrări','Records'],['rp.byMonth','Pe luni','By month'],['rp.all','Toate cheltuielile','All expenses'],
+['rp.excl','Cheltuielile în altă monedă decât cea a mașinii sunt listate, dar nu sunt incluse în totaluri.','Expenses in a currency other than the vehicle currency are listed but not included in totals.'],
+['rp.date','Data','Date'],['rp.cat','Categorie','Category'],['rp.desc','Descriere','Description'],['rp.odo','Km','Odometer'],['rp.amount','Sumă','Amount'],['rp.close','Închide','Close'],
+['hi.limited','Planul Free arată ultimele 12 luni. {n} înregistrări mai vechi sunt păstrate și apar cu Premium.','The Free plan shows the last 12 months. {n} older records are kept and appear with Premium.'],
 ['pl.perMonth','/lună','/month'],['pl.orYear','sau {p} pe an','or {p} per year'],['pl.current','Planul tău','Your plan'],['pl.soon','în curând','coming soon'],
 ['pl.limit','Planul Free include o singură mașină. Cu Premium vei putea adăuga mai multe.','The Free plan includes one vehicle. With Premium you will be able to add more.'],
 ['pl.f.one','O mașină','One vehicle'],['pl.f.track','Evidența cheltuielilor și a alimentărilor','Expense and fuel tracking'],['pl.f.cpk','Cost pe km și consum','Cost per km and consumption'],
 ['pl.f.multi','Mașini multiple','Multiple vehicles'],['pl.f.stats','Statistici avansate','Advanced statistics'],['pl.f.pdf','Rapoarte și export PDF','Reports and PDF export'],['pl.f.hist','Istoric complet','Full history'],
-['pl.f.all','Tot ce include Premium','Everything in Premium'],['pl.f.analysis','Analize avansate','Advanced analysis'],['pl.f.compare','Comparații între mașini','Vehicle comparison'],['pl.f.alerts','Alerte inteligente','Smart alerts'],
+
 ['pl.notify','Anunță-mă','Notify me'],['pl.notified','Mulțumim. Te anunțăm când este disponibil.','Thanks. We will let you know when it is available.'],['pl.needAcct','Autentifică-te ca să fii anunțat.','Sign in to be notified.'],
 ['pl.noPay','Plata nu este disponibilă încă și nu se percepe nicio taxă.','Payment is not available yet and you are not charged anything.'],['a.login','Autentificare','Sign in'],['a.signup','Creează cont','Create account'],['a.forgot','Ai uitat parola?','Forgot password?'],['a.forgot2','Resetare parolă','Reset password'],
 ['a.email','Email','Email'],['a.password','Parolă','Password'],['a.passHint','Minimum 8 caractere.','At least 8 characters.'],['a.name','Nume (opțional)','Name (optional)'],
@@ -346,9 +367,9 @@ const CATS=[
  {id:'financing',ro:'Finanțare',en:'Financing',ic:'bank',run:0},{id:'other',ro:'Altele',en:'Other',ic:'dots',run:1}];
 const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
 const CURS=['RON','EUR','USD','GBP'];
-const VT=['petrol','diesel','lpg','hybrid','phev','electric','other'],FT=['petrol','diesel','lpg','hybrid','electric','other'];
+const VT=['petrol','diesel','lpg','hybrid','phev','electric','other'],FT=['petrol','diesel','lpg','electric','other'];
 const TRS=['manual','auto','dct','cvt','other'],DRS=['fwd','rwd','awd','4wd'];
-const PRESETS=['oil','oilf','air','cabin','fuelf','pads','discs','tires','trans','coolant','plugs','itp','rca','casco','tax','other'];
+const PRESETS=['oil','oilf','air','cabin','fuelf','pads','discs','tires','trans','coolant','plugs','itp','rca','vignette','casco','tax','other'];
 const LOC={ro:'ro-RO',en:'en-GB'};
 let S=null;S=load();
 const UI={tab:'home',eCat:'all',eQ:'',eFrom:'',eTo:'',hVeh:'all',hCat:'all',hQ:'',hFrom:'',hTo:''};
@@ -414,6 +435,7 @@ const IC={
  alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
  tire:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>',
  shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+ lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
  file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/>',
  parking:'<circle cx="12" cy="12" r="10"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/>',
  drops:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
@@ -555,10 +577,21 @@ function vHome(){
   '<details class="note"><summary>'+esc(t('h.cpkWhy'))+'</summary><p>'+esc(t('h.cpkText'))+(cpk.km?' '+esc(t('h.cpkKm',{km:int(cpk.km)})):'')+'</p></details>'+
   (fn?'<div class="alert">'+esc(t('h.foreign',{n:fn}))+'</div>':'')+
   '<div class="card"><h2 class="sec-h">'+esc(t('h.chart'))+'</h2>'+(total>0?barChart(buckets,cur):'<p class="muted small">'+esc(t('h.chartEmpty'))+'</p>')+'</div>'+
+  dueBanner()+premButtons()+
   '<div class="card"><div class="sec-h"><h2>'+esc(t('h.rem'))+'</h2><button class="link" data-act="tab" data-v="garage">'+esc(t('seeAll'))+'</button></div>'+(rems.length?'<div class="list">'+rems.map(x=>remRow(x,false)).join('')+'</div>':'<p class="muted small">'+esc(t('r.empty'))+'</p>')+'</div>'+
   '<div class="card"><div class="sec-h"><h2>'+esc(t('h.recent'))+'</h2><button class="link" data-act="tab" data-v="history">'+esc(t('seeAll'))+'</button></div>'+(recent.length?'<div class="list">'+recent.map(e=>txRow(e)).join('')+'</div>':'<p class="muted small">'+esc(t('h.noTx'))+'</p>')+'</div>';
 }
 
+function dueBanner(){
+  const items=S.reminders.filter(r=>r.status==='pending').map(r=>({r,st:remState(r)})).filter(x=>x.st.over||x.st.soon).sort((a,b)=>(b.st.over-a.st.over)||((a.st.days==null?9e9:a.st.days)-(b.st.days==null?9e9:b.st.days))).slice(0,4);
+  if(!items.length)return '';
+  return '<div class="alert" role="status" style="display:flex;flex-direction:column;gap:8px"><b>'+esc(t('r.alertTitle'))+'</b>'+items.map(x=>{const v=veh(x.r.vehicleId);return '<button data-act="editRem" data-id="'+esc(x.r.id)+'" style="text-align:left;display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:36px"><span>'+esc(remTitle(x.r)+(S.vehicles.length>1&&v?' · '+vName(v):''))+'</span><span class="pill '+(x.st.over?'bad':'warn')+'">'+esc(remWhen(x.r,x.st))+'</span></button>';}).join('')+'</div>';
+}
+function premButtons(){
+  const lk=isPrem()?'':' '+ic('lock',14);
+  const b=(a,i,k,sub)=>'<button class="tile" data-act="'+a+'" style="text-align:left;display:flex;flex-direction:column;gap:6px;cursor:pointer">'+ic(i,22)+'<div style="font-weight:600;font-size:15px">'+esc(t(k))+lk+'</div><div class="small muted">'+esc(t(sub))+'</div></button>';
+  return '<div class="grid2">'+b('stats','history','st.open','st.openSub')+b('report','file','rp.open','rp.openSub')+'</div>';
+}
 function fuelGroupBlock(v,g,r,showTitle){
   const s=fuelStats(v.id,g,r),u=g==='ev'?'kWh':'L',cu=v.currency,cunit=u+'/100 km';
   const tiles=[
@@ -617,10 +650,13 @@ function vExpenses(){
 function histListHtml(){
   let list=S.expenses.filter(e=>UI.hVeh==='all'||e.vehicleId===UI.hVeh);
   list=filterExp(list,{cat:UI.hCat,q:UI.hQ,from:UI.hFrom,to:UI.hTo}).sort((a,b)=>b.date.localeCompare(a.date));
-  if(!list.length)return '<div class="card"><p class="muted small" style="text-align:center">'+esc(t('x.empty'))+'</p></div>';
+  let hidden=0;
+  if(!isPrem()){const d=Calc.parse(todayStr());d.setFullYear(d.getFullYear()-1);const cut=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const n=list.length;list=list.filter(e=>e.date>=cut);hidden=n-list.length;}
+  const lim=hidden?'<div class="card"><p class="small muted">'+esc(t('hi.limited',{n:hidden}))+'</p><button class="btn primary" data-act="plans" style="flex:none;margin-top:8px">'+esc(t('pl.choose'))+'</button></div>':'';
+  if(!list.length)return lim+ '<div class="card"><p class="muted small" style="text-align:center">'+esc(t('x.empty'))+'</p></div>';
   let out='',cur='';
   list.forEach(e=>{const k=e.date.slice(0,7);if(k!==cur){if(cur)out+='</div></div>';cur=k;out+='<div><div class="sect" style="margin:8px 0">'+esc(fmtMonth(k))+'</div><div class="card"><div class="list">';}out+=txRow(e,UI.hVeh==='all'&&S.vehicles.length>1);});
-  return out+'</div></div></div>';
+  return out+'</div></div></div>'+lim;
 }
 function vHistory(){
   if(!S.vehicles.length)return noVeh();
@@ -779,12 +815,12 @@ function openFuel(id){
   const v=veh();if(!v)return;
   const f=id?S.fuel.find(x=>x.id===id):null,e=f?S.expenses.find(x=>x.id===f.expenseId):null;
   SH={type:'fuel',id:id||null};
-  const dft=v.fuelType==='electric'?'electric':v.fuelType==='phev'?'petrol':v.fuelType==='hybrid'?'hybrid':v.fuelType;
+  const dft=v.fuelType==='electric'?'electric':v.fuelType==='phev'?'petrol':v.fuelType==='hybrid'?'petrol':v.fuelType;
   const d=f?{vehicleId:f.vehicleId,date:e.date,odo:f.odo,ft:f.fuelType,station:f.station,lm:f.lm,pm:f.pm,full:f.full,notes:f.notes}:{vehicleId:v.id,date:todayStr(),odo:'',ft:FT.includes(dft)?dft:'other',station:'',lm:null,pm:null,full:true,notes:''};
   const u=fuelUnit(d.ft);
   const body=fld('ff-veh',esc(t('x.vehicle')),sel('ff-veh',S.vehicles.map(x=>[x.id,vName(x)]),d.vehicleId))+
    '<div class="grid2">'+fld('ff-date',esc(t('f.date')),inp('ff-date',d.date,'type="date" max="'+todayStr()+'"'))+fld('ff-odo',esc(t('f.odo')),inp('ff-odo',d.odo,'inputmode="numeric"'))+'</div>'+
-   fld('ff-type',esc(t('f.type')),sel('ff-type',FT.map(x=>[x,t('ft.'+x)]),d.ft,'data-ch="ffType"'))+
+   fld('ff-type',esc(t('f.type')),sel('ff-type',(d.ft==='hybrid'?['hybrid'].concat(FT):FT).map(x=>[x,t('ft.'+x)]),d.ft,'data-ch="ffType"'))+
    fld('ff-station',esc(t('f.station')),inp('ff-station',d.station,'autocomplete="off"'))+
    '<div class="grid2">'+fld('ff-qty','<span id="ff-qtyL">'+esc(u==='kWh'?t('f.kwh'):t('f.liters'))+'</span>',inp('ff-qty',d.lm!=null?(d.lm/1000).toString():'','inputmode="decimal" data-in="ffCalc" placeholder="0.00"'))+
    fld('ff-ppu','<span id="ff-ppuL">'+esc(u==='kWh'?t('f.ppk'):t('f.ppl'))+'</span> ('+esc(v.currency)+')',inp('ff-ppu',d.pm!=null?(d.pm/1000).toString():'','inputmode="decimal" data-in="ffCalc" placeholder="0.000"'))+'</div>'+
@@ -847,13 +883,31 @@ function openRem(id){
   SH={type:'rem',id:id||null};
   const d=r||{vehicleId:v.id,titleKey:'rp.oil',title:'',desc:'',dueDate:'',dueOdo:null,repMonths:null,repKm:null,notifyDays:14,notifyKm:1000,status:'pending'};
   const cur=PRESETS.map(p=>'rp.'+p).includes(d.titleKey)?d.titleKey:'rp.other';
-  const body=fld('rf-type',esc(t('r.type')),sel('rf-type',PRESETS.map(p=>['rp.'+p,t('rp.'+p)]),cur))+
+  const body=fld('rf-type',esc(t('r.type')),sel('rf-type',PRESETS.map(p=>['rp.'+p,t('rp.'+p)]),cur,'data-ch="rfType"'))+
    fld('rf-title',esc(t('r.custom')),inp('rf-title',d.title))+fld('rf-desc',esc(t('r.desc')),inp('rf-desc',d.desc))+
    '<div class="grid2">'+fld('rf-date',esc(t('r.dueDate')),inp('rf-date',d.dueDate,'type="date"'))+fld('rf-odo',esc(t('r.dueOdo')),inp('rf-odo',d.dueOdo,'inputmode="numeric"'))+'</div>'+
    '<div class="grid2">'+fld('rf-rm',esc(t('r.repMonths')),inp('rf-rm',d.repMonths,'inputmode="numeric"'))+fld('rf-rk',esc(t('r.repKm')),inp('rf-rk',d.repKm,'inputmode="numeric"'))+'</div>'+
    '<div class="grid2">'+fld('rf-nd',esc(t('r.notify')),inp('rf-nd',d.notifyDays,'inputmode="numeric"'))+fld('rf-nk',esc(t('r.notifyKm')),inp('rf-nk',d.notifyKm,'inputmode="numeric"'))+'</div>'+
-   '<p class="hint">'+esc(t('r.inApp'))+'</p>'+(r?'<div class="btns">'+(r.status==='pending'?'<button class="btn" data-act="doneRem" data-id="'+esc(r.id)+'">'+esc(t('r.done'))+'</button>':'')+delBtn('delRem',r.id)+'</div>':'');
+   '<p class="hint">'+esc(t('r.inApp'))+'</p>'+(r?'<div class="btns">'+(r.status==='pending'&&r.dueDate?'<button class="btn" data-act="icsRem" data-id="'+esc(r.id)+'">'+ic('bell',18)+esc(t('r.ics'))+'</button>':'')+(r.status==='pending'?'<button class="btn" data-act="doneRem" data-id="'+esc(r.id)+'">'+esc(t('r.done'))+'</button>':'')+delBtn('delRem',r.id)+'</div>':'');
   openSheet(r?t('r.edit'):t('r.new'),body,foot2('saveRem'));
+}
+function icsFor(r){
+  const v=veh(r.vehicleId),d=(r.dueDate||'').replace(/-/g,''),esc2=x=>String(x).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+  const nx=Calc.parse(r.dueDate);nx.setDate(nx.getDate()+1);const e=Calc.ymd(nx).replace(/-/g,'');
+  const n=Math.max(0,r.notifyDays==null?14:r.notifyDays);
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CarCost RO//RO','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+r.id+'@carcost-ro','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),
+   'DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+e,'SUMMARY:'+esc2(remTitle(r)+(v?' · '+vName(v):'')+(v&&v.reg?' ('+v.reg+')':''))];
+  if(r.desc)L.push('DESCRIPTION:'+esc2(r.desc));
+  if(r.repMonths)L.push('RRULE:FREQ=MONTHLY;INTERVAL='+r.repMonths);
+  if(n>0)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc2(remTitle(r)),'TRIGGER:-P'+n+'D','END:VALARM');
+  L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc2(remTitle(r)),'TRIGGER:PT9H','END:VALARM','END:VEVENT','END:VCALENDAR');
+  return L.join('\r\n');
+}
+function exportIcs(id){
+  const r=S.reminders.find(x=>x.id===id);if(!r||!r.dueDate){toast(t('r.icsNeed'),'bad');return;}
+  const txt=icsFor(r);
+  try{const b=new Blob([txt],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='carcost-'+r.dueDate+'.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(t('r.icsDone'));}
+  catch(e){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(txt);}
 }
 function saveReminder(){
   clearErr();
@@ -1197,10 +1251,10 @@ function legalWho(){
 }
 const PAYTXT={
  ro:{priv:' Plățile sunt procesate de Stripe. Datele cardului ajung direct la Stripe și nu sunt stocate de noi. Păstrăm doar identificatorul clientului Stripe, starea abonamentului și data reînnoirii.',
-  serv:'CarCost RO te ajută să urmărești costurile vehiculelor tale. Există planul Free (o mașină) și planul Premium (abonament lunar sau anual, cu prețurile afișate în aplicație). Unele funcții listate la Premium sunt marcate „în curând".',
+  serv:'CarCost RO te ajută să urmărești costurile vehiculelor tale. Există planul Free (o mașină) și planul Premium (abonament lunar sau anual, cu prețurile afișate în aplicație).',
   pay:'Premium este un abonament care se reînnoiește automat la sfârșitul fiecărei perioade (lună sau an), până îl anulezi din „Gestionează abonamentul". Prețul și perioada sunt afișate înainte de plată. Plata este procesată de Stripe. Drepturile tale legale de consumator rămân neatinse.'},
  en:{priv:' Payments are processed by Stripe. Card details go straight to Stripe and are not stored by us. We keep only the Stripe customer identifier, the subscription status and the renewal date.',
-  serv:'CarCost RO helps you track your vehicle costs. There is a Free plan (one vehicle) and a Premium plan (monthly or yearly subscription, with prices shown in the app). Some features listed under Premium are marked "coming soon".',
+  serv:'CarCost RO helps you track your vehicle costs. There is a Free plan (one vehicle) and a Premium plan (monthly or yearly subscription, with prices shown in the app).',
   pay:'Premium is a subscription that renews automatically at the end of each period (month or year) until you cancel it under "Manage subscription". The price and period are shown before you pay. Payment is processed by Stripe. Your statutory consumer rights remain unaffected.'}};
 function legalSections(kind,L){
   const sec=L.sec.map(x=>x.slice());
@@ -1225,6 +1279,87 @@ function legalLinks(){
   return '<p class="small muted" style="text-align:center">'+esc(t('lg.agree'))+'</p><div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap"><button class="link" type="button" data-act="legal" data-v="terms">'+esc(LEGAL[S.lang].terms.title)+'</button><button class="link" type="button" data-act="legal" data-v="privacy">'+esc(LEGAL[S.lang].privacy.title)+'</button></div>';
 }
 
+/* ---------- premium features ---------- */
+const isPrem=()=>!CLOUD||planOf()==='premium';
+function needPrem(){closeSheet();openPlans('feat');}
+function prevRange(r){
+  const a=Calc.parse(r.from),b=Calc.parse(r.to),days=Math.round((b-a)/864e5)+1;
+  const pt=new Date(a.getTime()-864e5),pf=new Date(a.getTime()-days*864e5);
+  const f=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  return {from:f(pf),to:f(pt),days};
+}
+function catTotals(vid,r){
+  const m={};scope(vid,r.from,r.to).forEach(e=>{m[e.cat]=(m[e.cat]||0)+e.amountC;});
+  return Object.keys(m).map(k=>({id:k,v:m[k]})).sort((a,b)=>b.v-a.v);
+}
+function statsHtml(v,r){
+  const cur=v.currency,ex=scope(v.id,r.from,r.to),total=Calc.sum(ex);
+  if(!ex.length)return '<p class="muted small">'+esc(t('st.empty'))+'</p>';
+  const days=Math.max(1,Math.round((Calc.parse(r.to)-Calc.parse(r.from))/864e5)+1);
+  const b=monthlyBuckets(v.id,r),months=Math.max(1,b.length),top=b.reduce((a,x)=>x.v>a.v?x:a,{k:'',v:0});
+  const tile=(k,val)=>'<div class="tile"><div class="k">'+esc(k)+'</div><div class="v sm num">'+esc(val)+'</div></div>';
+  let h='<div class="small muted">'+esc(fmtShort(r.from)+' – '+fmtDate(r.to))+' · '+esc(vName(v))+'</div>';
+  h+='<div class="grid2">'+tile(t('st.avgMonth'),money(Math.round(total/months),cur,0))+tile(t('st.avgDay'),money(Math.round(total/days),cur))+'</div>';
+  if(top.v>0)h+='<div class="tile">'+'<div class="k">'+esc(t('st.topMonth'))+'</div><div class="v sm num">'+esc(fmtMonth(top.k)+' · '+money(top.v,cur,0))+'</div></div>';
+  // previous period
+  const pr=prevRange(r),pTotal=Calc.sum(scope(v.id,pr.from,pr.to));
+  h+='<div class="card"><h2 class="sec-h">'+esc(t('st.prev'))+'</h2>';
+  if(pTotal>0){const d=Math.round((total-pTotal)/pTotal*100);h+='<div class="num" style="font-size:22px;font-weight:700">'+(d>0?'+':'')+d+'%</div><div class="small muted">'+esc(money(total,cur,0)+' / '+money(pTotal,cur,0))+' · '+esc(d>=0?t('st.more'):t('st.less'))+'</div>';}
+  else h+='<p class="small muted">'+esc(t('st.noPrev'))+'</p>';
+  h+='</div>';
+  // categories
+  const ct=catTotals(v.id,r);
+  h+='<div class="card"><h2 class="sec-h">'+esc(t('st.byCat'))+'</h2><div style="display:flex;flex-direction:column;gap:12px">'+ct.map(c=>{const pc=total>0?c.v/total*100:0;
+    return '<div><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>'+esc(catName(c.id))+'</span><b class="num">'+esc(money(c.v,cur,0))+' · '+esc(num(pc,0))+'%</b></div><div style="height:8px;border-radius:4px;background:var(--surface-2);margin-top:6px"><div style="height:8px;border-radius:4px;background:var(--accent);width:'+Math.max(2,pc).toFixed(1)+'%"></div></div></div>';}).join('')+'</div></div>';
+  // fuel
+  ['liq','ev'].forEach(g=>{
+    const fs=fuelStats(v.id,g,r),pts=fs.inR.filter(x=>x.e.currency===cur&&x.lm>0).map(x=>x.costC*10/x.lm);
+    if(!pts.length)return;
+    const u=g==='ev'?'kWh':'L',mn=Math.min(...pts),mx=Math.max(...pts);
+    let inner='<div class="grid3">'+tile(t('st.min'),moneyF(mn,cur)+'/'+u)+tile(t('st.avg'),fs.avgPrice==null?'–':moneyF(fs.avgPrice,cur)+'/'+u)+tile(t('st.max'),moneyF(mx,cur)+'/'+u)+'</div>';
+    if(fs.pairs.length){const cs=fs.pairs.map(p=>p.c100),cu=u+'/100 km';inner+='<div class="grid2" style="margin-top:12px">'+tile(t('st.best'),num(Math.min(...cs),1)+' '+cu)+tile(t('st.worst'),num(Math.max(...cs),1)+' '+cu)+'</div>';}
+    h+='<div class="card"><h2 class="sec-h">'+esc(t('st.fuelPrice'))+' · '+esc(t('f.g.'+g))+'</h2>'+inner+'</div>';
+  });
+  // vehicle comparison
+  if(S.vehicles.length>1){
+    h+='<div class="card"><h2 class="sec-h">'+esc(t('st.cmp'))+'</h2><div class="list">'+S.vehicles.map(x=>{const tt=Calc.sum(scope(x.id,r.from,r.to)),ck=costPerKm(x.id,r);
+      return '<div class="row" style="cursor:default"><div class="grow"><div class="t1">'+esc(vName(x))+'</div><div class="t2">'+esc(ck.value!=null?moneyF(ck.value,x.currency)+'/km':t('h.notEnough'))+'</div></div><span class="amt">'+esc(money(tt,x.currency,0))+'</span></div>';}).join('')+'</div></div>';
+  }
+  return h;
+}
+function openStats(){
+  if(!isPrem()){needPrem();return;}
+  const v=veh();if(!v)return;
+  openSheet(t('st.title'),'<div style="display:flex;flex-direction:column;gap:16px">'+periodBar()+'<div id="statsBox" style="display:flex;flex-direction:column;gap:16px">'+statsHtml(v,range())+'</div></div>','<button class="btn primary" data-act="close">'+esc(t('close'))+'</button>');
+}
+function reportHtml(v,r){
+  const cur=v.currency,ex=S.expenses.filter(e=>e.vehicleId===v.id&&e.date>=r.from&&e.date<=r.to).sort((a,b)=>a.date.localeCompare(b.date));
+  const inC=ex.filter(e=>e.currency===cur),total=Calc.sum(inC),cpk=costPerKm(v.id,r),foreign=ex.length-inC.length;
+  const ct=catTotals(v.id,r),bm=monthlyBuckets(v.id,r).filter(x=>x.v>0);
+  const kv=(k,x)=>'<tr><td>'+esc(k)+'</td><td class="r">'+esc(x)+'</td></tr>';
+  let sum=kv(t('rp.total'),money(total,cur))+kv(t('rp.records'),String(ex.length));
+  if(cpk.value!=null)sum+=kv(t('h.cpk'),moneyF(cpk.value,cur)+'/km');
+  ['liq','ev'].forEach(g=>{const fs=fuelStats(v.id,g,r);if(fs.cons!=null)sum+=kv(t('f.cons')+' · '+t('f.g.'+g),num(fs.cons,1)+' '+(g==='ev'?'kWh':'L')+'/100 km');if(fs.avgPrice!=null)sum+=kv(t('f.avgPrice')+' · '+t('f.g.'+g),moneyF(fs.avgPrice,cur)+'/'+(g==='ev'?'kWh':'L'));});
+  const spec=[v.year,v.engine,v.fuelType?t('vt.'+v.fuelType):'',v.reg].filter(Boolean).join(' · ');
+  return '<div class="rp-doc"><h1>CarCost RO · '+esc(t('rp.title'))+'</h1><div class="rp-sub"><b>'+esc(vName(v))+'</b>'+(spec?' · '+esc(spec):'')+'<br>'+esc(fmtDate(r.from)+' – '+fmtDate(r.to))+' · '+esc(t('rp.generated'))+' '+esc(fmtDate(todayStr()))+'</div>'+
+   '<h2>'+esc(t('rp.summary'))+'</h2><table>'+sum+'</table>'+
+   (ct.length?'<h2>'+esc(t('st.byCat'))+'</h2><table>'+ct.map(c=>kv(catName(c.id),money(c.v,cur)+' · '+num(total>0?c.v/total*100:0,0)+'%')).join('')+'</table>':'')+
+   (bm.length>1?'<h2>'+esc(t('rp.byMonth'))+'</h2><table>'+bm.map(m=>kv(fmtMonth(m.k),money(m.v,cur))).join('')+'</table>':'')+
+   '<h2>'+esc(t('rp.all'))+'</h2><table class="lst"><thead><tr><th>'+esc(t('rp.date'))+'</th><th>'+esc(t('rp.cat'))+'</th><th>'+esc(t('rp.desc'))+'</th><th class="r">'+esc(t('rp.odo'))+'</th><th class="r">'+esc(t('rp.amount'))+'</th></tr></thead><tbody>'+
+   ex.map(e=>{const f=fuelOf(e),d=[descOf(e),f&&f.station].filter(Boolean).join(' · ');return '<tr><td>'+esc(fmtDate(e.date))+'</td><td>'+esc(catName(e.cat))+'</td><td>'+esc(d)+'</td><td class="r">'+(e.odo!=null?esc(int(e.odo)):'')+'</td><td class="r">'+esc(money(e.amountC,e.currency))+'</td></tr>';}).join('')+'</tbody></table>'+
+   (foreign?'<p class="rp-note">'+esc(t('rp.excl'))+'</p>':'')+'</div>';
+}
+function openReport(){
+  if(!isPrem()){needPrem();return;}
+  const v=veh();if(!v)return;
+  closeSheet();
+  let h=document.getElementById('report');if(h)h.remove();
+  h=document.createElement('div');h.id='report';
+  h.innerHTML='<div class="rp-bar"><button class="btn" data-act="closeReport">'+esc(t('rp.close'))+'</button><button class="btn primary" data-act="printReport">'+esc(t('rp.save'))+'</button></div><p class="rp-hint">'+esc(t('rp.hintPdf'))+'</p>'+reportHtml(v,range());
+  document.body.appendChild(h);document.body.classList.add('rp-on');window.scrollTo(0,0);
+}
+function closeReport(){const h=document.getElementById('report');if(h)h.remove();document.body.classList.remove('rp-on');}
+
 /* ---------- plans ---------- */
 const PRICES={RON:{m:9.99,y:89.99},EUR:{m:1.99,y:17.99},USD:{m:2.29,y:19.99},GBP:{m:1.79,y:15.99}};
 const PAYK='carcost-checkout-ts';
@@ -1236,7 +1371,7 @@ const fmtPrice=(x,c)=>c==='RON'?num(x,2)+' '+(S.lang==='ro'?'lei':'RON'):moneyF(
 function canAddVehicle(){return !CLOUD||planOf()==='premium'||S.vehicles.length<1;}
 function openPlans(reason){
   const cur=planOf(),pc=planCur(),P=PRICES[pc],pay=payOn();
-  const list=a=>'<ul class="plist">'+a.map(f=>'<li>'+ic('check',16)+'<span>'+esc(t(f[0]))+(f[1]?' <span class="pill warn">'+esc(t('pl.soon'))+'</span>':'')+'</span></li>').join('')+'</ul>';
+  const list=a=>'<ul class="plist">'+a.map(f=>'<li>'+ic('check',16)+'<span>'+esc(t(f[0]))+''+'</span></li>').join('')+'</ul>';
   const save=Math.round((1-P.y/(12*P.m))*100);
   const free='<div class="card plan"><div class="sec-h" style="margin:0"><h2>'+esc(t('pl.free'))+'</h2>'+(cur==='free'?'<span class="pill ok">'+esc(t('pl.current'))+'</span>':'')+'</div><div class="num pr">0 <small>'+esc(pc==='RON'?(S.lang==='ro'?'lei':'RON'):pc)+'</small></div>'+list([['pl.f.one'],['pl.f.track'],['pl.f.cpk']])+'</div>';
   let act='';
@@ -1247,8 +1382,8 @@ function openPlans(reason){
   }else{
     act='<button class="btn" data-act="notifyPlan" data-v="premium" style="flex:none;margin-top:12px">'+ic('bell',18)+esc(t('pl.notify'))+'</button>';
   }
-  const prem='<div class="card plan"><div class="sec-h" style="margin:0"><h2>'+esc(t('pl.premium'))+'</h2>'+(cur==='premium'?'<span class="pill ok">'+esc(t('pl.current'))+'</span>':'')+'</div><div class="num pr">'+esc(fmtPrice(P.m,pc))+' <small>'+esc(t('pl.perMonth'))+'</small></div><div class="small muted">'+esc(t('pl.orYear',{p:fmtPrice(P.y,pc)}))+'</div>'+list([['pl.f.multi'],['pl.f.stats',1],['pl.f.pdf',1],['pl.f.hist',1]])+act+'</div>';
-  const body=(reason==='limit'?'<div class="alert" role="status">'+esc(t('pl.limit'))+'</div>':'')+free+prem+(pay?'':'<p class="hint">'+esc(t('pl.noPay'))+'</p>');
+  const prem='<div class="card plan"><div class="sec-h" style="margin:0"><h2>'+esc(t('pl.premium'))+'</h2>'+(cur==='premium'?'<span class="pill ok">'+esc(t('pl.current'))+'</span>':'')+'</div><div class="num pr">'+esc(fmtPrice(P.m,pc))+' <small>'+esc(t('pl.perMonth'))+'</small></div><div class="small muted">'+esc(t('pl.orYear',{p:fmtPrice(P.y,pc)}))+'</div>'+list([['pl.f.multi'],['pl.f.stats'],['pl.f.pdf'],['pl.f.hist2']])+act+'</div>';
+  const body=(reason==='limit'?'<div class="alert" role="status">'+esc(t('pl.limit'))+'</div>':reason==='feat'?'<div class="alert" role="status">'+esc(t('pl.feat'))+'</div>':'')+free+prem+(pay?'':'<p class="hint">'+esc(t('pl.noPay'))+'</p>');
   openSheet(t('pl.title'),body,'<button class="btn primary" data-act="close">'+esc(t('close'))+'</button>');
 }
 async function notifyPlan(plan){
@@ -1304,9 +1439,9 @@ const ACT={
   close(){closeSheet();},
   pickVeh(){openVehPicker();},
   setVeh(el){S.sel=el.dataset.v;save();closeSheet();render();},
-  period(el){S.period=el.dataset.v;save();render();},
-  addExpense(){openExpense();},addFuel(){openFuel();},addVehicle(){if(!canAddVehicle()){closeSheet();openPlans('limit');return;}openVehicle();},plans(){openPlans();},checkout(el){startCheckout(el.dataset.v);},portal(){openPortal();},install(){closeSheet();openInstall();},legal(el){openLegal(el.dataset.v);},dismissInstall(){try{localStorage.setItem(INSTK,'1');}catch(e){}render();},notifyPlan(el){notifyPlan(el.dataset.v);},editVehicle(el){openVehicle(el.dataset.id);},
-  addRem(){openRem();},editRem(el){openRem(el.dataset.id);},doneRem(el){completeReminder(el.dataset.id);},
+  period(el){S.period=el.dataset.v;save();const st=!!document.getElementById('statsBox');render();if(st)openStats();},
+  addExpense(){openExpense();},addFuel(){openFuel();},addVehicle(){if(!canAddVehicle()){closeSheet();openPlans('limit');return;}openVehicle();},plans(){openPlans();},stats(){openStats();},report(){openReport();},closeReport(){closeReport();},printReport(){window.print();},checkout(el){startCheckout(el.dataset.v);},portal(){openPortal();},install(){closeSheet();openInstall();},legal(el){openLegal(el.dataset.v);},dismissInstall(){try{localStorage.setItem(INSTK,'1');}catch(e){}render();},notifyPlan(el){notifyPlan(el.dataset.v);},editVehicle(el){openVehicle(el.dataset.id);},
+  addRem(){openRem();},editRem(el){openRem(el.dataset.id);},doneRem(el){completeReminder(el.dataset.id);},icsRem(el){exportIcs(el.dataset.id);},
   viewTx(el){openTx(el.dataset.id);},
   editExp(el){openExpense(el.dataset.id);},editFuelFromTx(el){openFuel(el.dataset.id);},
   saveVeh(){saveVehicle();},saveExp(){saveExpense();},saveFuel(){saveFuel();},saveRem(){saveReminder();},
@@ -1339,8 +1474,9 @@ document.addEventListener('change',e=>{
   const k=e.target.dataset&&e.target.dataset.ch;if(!k)return;const v=e.target.value;
   if(k==='eFrom'||k==='eTo'||k==='hFrom'||k==='hTo'){UI[k]=v;const b=$('#listBox');if(b)b.innerHTML=k[0]==='e'?expListHtml():histListHtml();}
   else if(k==='hVeh'){UI.hVeh=v;render();}
-  else if(k==='cfrom'){S.from=v;S.period='custom';save();render();}
-  else if(k==='cto'){S.to=v;S.period='custom';save();render();}
+  else if(k==='cfrom'){S.from=v;S.period='custom';save();const st=!!document.getElementById('statsBox');render();if(st)openStats();}
+  else if(k==='cto'){S.to=v;S.period='custom';save();const st=!!document.getElementById('statsBox');render();if(st)openStats();}
+  else if(k==='rfType'){const R={'rp.rca':[12,null],'rp.itp':[24,null],'rp.vignette':[12,null],'rp.oil':[12,15000],'rp.casco':[12,null]}[v];const m=$('#rf-rm'),kk=$('#rf-rk');if(R&&m&&!m.value){m.value=String(R[0]);if(R[1]&&kk&&!kk.value)kk.value=String(R[1]);}}
   else if(k==='defCur'){S.defCur=v;save();}
   else if(k==='ffType'){const u=fuelUnit(v);$('#ff-qtyL').textContent=u==='kWh'?t('f.kwh'):t('f.liters');$('#ff-ppuL').textContent=u==='kWh'?t('f.ppk'):t('f.ppl');}
   else if(k==='vfImg'||k==='xfRec'){
@@ -1354,7 +1490,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['ho
 document.addEventListener('submit',e=>{const k=e.target.dataset&&e.target.dataset.submit;if(!k)return;e.preventDefault();if(k==='auth')authSubmit();else if(k==='recovery')recoverySubmit();});
 applyTheme();
 {const h=location.hash.slice(1);if(['home','fuel','expenses','history','garage'].includes(h))UI.tab=h;}
-if(window.CARCOST_TEST)window.CARCOST_TEST.api={legal:openLegal,install:openInstall,canAdd:()=>canAddVehicle(),openPlans,notify:notifyPlan,startCheckout,openPortal,refreshPlan,handlePaidReturn,payOn,S:()=>S,save,render,enterCloud,snap:()=>SNAP,ui:()=>UI,sync:()=>runSyncNow(),t,go};
+if(window.CARCOST_TEST)window.CARCOST_TEST.api={legal:openLegal,install:openInstall,canAdd:()=>canAddVehicle(),openPlans,notify:notifyPlan,openStats,openReport,icsFor,dueBanner,reportHtml,statsHtml,isPrem,histListHtml,startCheckout,openPortal,refreshPlan,handlePaidReturn,payOn,S:()=>S,save,render,enterCloud,snap:()=>SNAP,ui:()=>UI,sync:()=>runSyncNow(),t,go};
 if(HAS)bootCloud();else render();
 })();
 </script>
