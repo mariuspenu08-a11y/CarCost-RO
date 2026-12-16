@@ -129,13 +129,14 @@ input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--bad)}
 #toast{position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .toast{background:var(--fg);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:500;font-size:14px;max-width:420px;animation:up .2s ease-out}
 .toast.bad{background:var(--bad);color:#fff}
+.list a.row{color:inherit;text-decoration:none}.legal h3{font-size:16px;font-weight:600;margin:20px 0 6px}.legal p{margin:0;font-size:15px;line-height:1.6}.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:14px;font-size:16px;line-height:1.5}.steps li::marker{font-weight:700;color:var(--accent-ink)}
 .plist{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:8px;font-size:14px}.plist li{display:flex;gap:8px;align-items:flex-start}.plist li svg{flex:none;margin-top:2px;color:var(--ok)}.plist li span{min-width:0}.plan{display:flex;flex-direction:column;gap:4px}.plan .pr{font-size:24px}.plan .pr small{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0}
 .dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:15px}.dl dt{color:var(--muted)}.dl dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:500}
 @media (prefers-reduced-motion: reduce){.panel,.toast{animation:none}}
 </style>
 </head>
 <body>
-<script>window.CARCOST_CFG={url:"https://ljutobqfbtswvmqoczck.supabase.co",key:"sb_publishable_jPrrzd6S_DdEXNFv9puGRw__8scS6Hj"};</script>
+<script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <div class="shell" id="app"></div>
 <nav class="nav" id="nav" aria-label="Main"><div class="nav-in" id="navIn"></div></nav>
@@ -305,8 +306,10 @@ const DICT={ro:{},en:{}};
 ['s.wipe','Șterge toate datele de pe acest dispozitiv','Delete all data on this device'],['s.loadDemo','Încarcă datele demo','Load demo data'],
 ['d.oil','Schimb ulei și filtre','Oil and filter change'],['d.brakes','Plăcuțe de frână față','Front brake pads'],['d.tires','Anvelope de iarnă (set 4)','Winter tires (set of 4)'],['d.rca','Asigurare RCA','RCA insurance'],
 ['d.itp','ITP','Technical inspection (ITP)'],['d.vignette','Rovinietă 12 luni','Road vignette, 12 months'],['d.parking','Parcare','Parking'],['d.wash','Spălătorie auto','Car wash'],['d.mats','Covorașe auto','Floor mats'],['d.wipers','Ștergătoare','Wiper blades'],
-['unit.km','km','km'],['pl.view','Vezi planurile','See plans'],['pl.title','Planuri','Plans'],['pl.mine','Planul meu','My plan'],['pl.free','Free','Free'],['pl.premium','Premium','Premium'],['pl.pro','Pro','Pro'],
-['pl.perMonth','/lună','/month'],['pl.current','Planul tău','Your plan'],['pl.soon','în curând','coming soon'],
+['unit.km','km','km'],['pl.choose','Treci la Premium','Go Premium'],['pl.monthly','Lunar','Monthly'],['pl.yearly','Anual','Yearly'],['pl.save','economisești {n}%','save {n}%'],['pl.manage','Gestionează abonamentul','Manage subscription'],
+['pl.renews','Se reînnoiește la {d}','Renews on {d}'],['pl.opening','Se deschide pagina de plată…','Opening the payment page…'],['pl.thanks','Mulțumim! Se activează Premium…','Thank you! Activating Premium…'],['pl.active','Premium este activ.','Premium is active.'],
+['pl.cancelNote','Poți anula oricând. Plata este procesată de Stripe.','You can cancel any time. Payment is processed by Stripe.'],['pl.signFirst','Autentifică-te ca să treci la Premium.','Sign in to go Premium.'],['pl.payFail','Nu s-a putut deschide plata. Încearcă din nou.','Could not open the payment page. Try again.'],['set.info','Informații','Information'],['in.how','Instalează pe iPhone','Install on iPhone'],['in.banner','Instalează CarCost RO pe telefon','Install CarCost RO on your phone'],['in.bannerText','Se deschide pe tot ecranul, ca o aplicație, direct de pe ecranul principal.','It opens full screen like an app, straight from your Home Screen.'],['in.show','Arată-mi cum','Show me how'],['in.later','Nu acum','Not now'],['in.play','Descarcă din Google Play','Get it on Google Play'],['in.playText','Instalează aplicația pentru Android din magazin.','Install the Android app from the store.'],['lg.agree','Prin continuare accepți Termenii și Politica de confidențialitate.','By continuing you accept the Terms and the Privacy policy.'],['pl.view','Vezi planurile','See plans'],['pl.title','Planuri','Plans'],['pl.mine','Planul meu','My plan'],['pl.free','Free','Free'],['pl.premium','Premium','Premium'],['pl.pro','Pro','Pro'],
+['pl.perMonth','/lună','/month'],['pl.orYear','sau {p} pe an','or {p} per year'],['pl.current','Planul tău','Your plan'],['pl.soon','în curând','coming soon'],
 ['pl.limit','Planul Free include o singură mașină. Cu Premium vei putea adăuga mai multe.','The Free plan includes one vehicle. With Premium you will be able to add more.'],
 ['pl.f.one','O mașină','One vehicle'],['pl.f.track','Evidența cheltuielilor și a alimentărilor','Expense and fuel tracking'],['pl.f.cpk','Cost pe km și consum','Cost per km and consumption'],
 ['pl.f.multi','Mașini multiple','Multiple vehicles'],['pl.f.stats','Statistici avansate','Advanced statistics'],['pl.f.pdf','Rapoarte și export PDF','Reports and PDF export'],['pl.f.hist','Istoric complet','Full history'],
@@ -543,7 +546,7 @@ function vHome(){
   const recent=S.expenses.filter(e=>e.vehicleId===v.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
   const rems=pendingRems(v.id).slice(0,3);
   const buckets=monthlyBuckets(v.id,r);
-  return topbar()+demoBanner()+'<div>'+vehChip()+'</div>'+vehCard(v)+
+  return topbar()+demoBanner()+installCard()+'<div>'+vehChip()+'</div>'+vehCard(v)+
   '<div class="btns"><button class="btn primary" data-act="addExpense">'+ic('plus',18)+esc(t('h.addExp'))+'</button><button class="btn primary" data-act="addFuel">'+ic('fuel',18)+esc(t('h.addFuel'))+'</button></div>'+
   periodBar()+
   '<div class="card"><div class="small muted">'+esc(t('h.total'))+'</div><div class="num hero-num">'+esc(money(total,cur))+'</div><div class="small muted">'+esc(fmtShort(r.from)+' – '+fmtDate(r.to))+'</div></div>'+
@@ -878,7 +881,7 @@ function openSettings(){
   const body='<div class="fld"><span class="lbl">'+esc(t('s.theme'))+'</span>'+seg('setTheme',S.theme,[['system',t('s.system')],['light',t('s.light')],['dark',t('s.dark')]])+'</div>'+
    '<div class="fld"><span class="lbl">'+esc(t('s.lang'))+'</span>'+seg('setLang',S.lang,[['ro','Română'],['en','English']])+'</div>'+
    fld('sf-cur',esc(t('s.defCur')),sel('sf-cur',CURS.map(c=>[c,c]),S.defCur,'data-ch="defCur"'))+
-   '<button class="btn" data-act="plans" style="flex:none;width:100%">'+esc(t('pl.view'))+'</button>'+accountBlock()+
+   '<button class="btn" data-act="plans" style="flex:none;width:100%">'+esc(t('pl.view'))+'</button>'+infoBlock()+accountBlock()+
    '<p class="small muted">CarCost RO · v0.2</p>';
   openSheet(t('s.title'),body,'<button class="btn primary" data-act="close">'+esc(t('close'))+'</button>');
 }
@@ -935,7 +938,7 @@ async function pull(){
   S={v:1,demo:false,vehicles,expenses:e.map(fromE),fuel:f.map(fromF),reminders:r.map(fromR),
      lang:p.language==='en'?'en':'ro',theme:['light','dark'].includes(p.theme)?p.theme:'system',defCur:(p.preferred_currency||'RON').trim(),
      sel:(prefs.sel&&vehicles.some(x=>x.id===prefs.sel))?prefs.sel:(vehicles[0]?vehicles[0].id:null),
-     period:prefs.period||'m6',from:prefs.from||'',to:prefs.to||'',plan:p.plan==='premium'?'premium':'free'};
+     period:prefs.period||'m6',from:prefs.from||'',to:prefs.to||'',plan:p.plan==='premium'?'premium':'free',planRenews:p.plan_renews_at||''};
   SNAP=snapOf();
   UI.hVeh='all';applyTheme();
 }
@@ -1035,7 +1038,7 @@ async function recoverySubmit(){
 async function enterCloud(user){
   if(UI.entering)return;
   UI.entering=true;CLOUD={user:user};SNAP=null;UI.booting=true;UI.loadErr=false;render();
-  try{await pull();UI.sync='ok';}
+  try{await pull();UI.sync='ok';if(payOn())handlePaidReturn();}
   catch(e){UI.loadErr=true;UI.loadErrMsg=((e&&e.where)?e.where+': ':'')+((e&&e.code)?e.code+' ':'')+((e&&e.message)||String(e));}
   UI.booting=false;UI.entering=false;render();
 }
@@ -1074,6 +1077,7 @@ function bootCloud(){
     else if(!CLOUD&&!UI.entering){UI.booting=false;render();}
   }).catch(()=>{if(!CLOUD&&!UI.entering){UI.booting=false;render();}});
   setInterval(()=>{if(CLOUD&&UI.sync==='err')runSyncNow();},20000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&CLOUD&&payOn()&&planOf()!=='premium'){let ts=0;try{ts=+localStorage.getItem(PAYK)||0;}catch(e){}if(Date.now()-ts<1800000)refreshPlan(3);}});
   window.addEventListener('online',()=>{if(CLOUD)runSyncNow();});
 }
 
@@ -1100,7 +1104,7 @@ function vGate(g){
     :'<button class="link" type="button" data-act="authMode" data-v="login">'+esc(t('a.back'))+'</button>';
   return brand+langSeg+'<form class="card" data-submit="auth" style="display:flex;flex-direction:column;gap:16px" novalidate><h1 class="page" style="font-size:22px">'+esc(title)+'</h1>'+msg+f+
     '<button class="btn primary" type="submit"'+busy+' style="width:100%;flex:none">'+esc(AUTHV.busy?t('a.loading'):sub)+'</button><div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px">'+links+'</div></form>'+
-    '<button class="link" type="button" data-act="guest" style="align-self:center">'+esc(t('a.guest'))+'</button>';
+    legalLinks()+'<button class="link" type="button" data-act="guest" style="align-self:center">'+esc(t('a.guest'))+'</button>';
 }
 function accountBlock(){
   if(CLOUD){
@@ -1113,27 +1117,174 @@ function accountBlock(){
     '<div class="btns" style="flex-wrap:wrap"><button class="btn" data-act="loadDemo">'+esc(t('s.loadDemo'))+'</button><button class="btn danger" data-act="wipe" data-del="1">'+ic('trash',18)+esc(t('s.wipe'))+'</button></div>';
 }
 
+/* ---------- legal + install ---------- */
+const LEGAL={
+ro:{
+ privacy:{title:'Politica de confidențialitate',date:'Versiune din 16 decembrie 2026',sec:[
+  ['Cine suntem','CarCost RO este o aplicație web pentru evidența costurilor auto. {who}'],
+  ['Ce date colectăm','Cont: adresa de email, parola (păstrată de serviciul de autentificare doar sub formă criptată) și numele, dacă îl completezi. Datele introduse de tine: vehicule (marcă, model, an, kilometraj și, dacă le completezi, VIN, număr de înmatriculare și preț de achiziție), cheltuieli, alimentări, mementouri și fotografiile adăugate (vehicul, bonuri). Preferințe: limba, tema și moneda. Dacă apeși „Anunță-mă" la planuri, păstrăm faptul că ești interesat de Premium.'],
+  ['De ce le folosim','Doar ca să-ți oferim serviciul: să afișăm și să calculăm costurile vehiculelor tale și să te lăsăm să te autentifici pe mai multe dispozitive (executarea contractului, art. 6 alin. 1 lit. b din GDPR). Nu vindem datele, nu afișăm publicitate și nu facem profilare.'],
+  ['Cine le procesează','Supabase: autentificare, baza de date și trimiterea emailurilor de confirmare. GitHub Pages: găzduiește fișierele aplicației. Google Fonts (fontul Inter) și jsDelivr (o bibliotecă de cod): la încărcarea aplicației primesc adresa ta IP. Nu folosim analiză de trafic și nici cookie-uri de urmărire.'],
+  ['Ce rămâne în browser','Browserul păstrează sesiunea de autentificare și preferințele tale (stocare locală). Sunt necesare pentru funcționare și nu sunt folosite pentru urmărire.'],
+  ['Cât păstrăm datele','Cât timp ai cont. Când îți ștergi contul (Setări, „Șterge contul și datele"), datele sunt șterse definitiv din baza de date. Copiile de siguranță ale furnizorului pot persista o perioadă limitată.'],
+  ['Drepturile tale','Ai dreptul de acces, rectificare, ștergere, restricționare, portabilitate și opoziție. Poți corecta și șterge datele direct în aplicație. Pentru o copie a datelor sau alte cereri, scrie-ne la adresa de contact. Poți depune o plângere la Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (dataprotection.ro).'],
+  ['Securitate','Conexiunea este criptată (HTTPS), iar în baza de date fiecare utilizator are acces doar la propriile rânduri. Nicio platformă nu poate garanta securitate absolută.'],
+  ['Minori','Aplicația nu este destinată persoanelor sub 16 ani.'],
+  ['Modificări','Dacă modificăm această politică, actualizăm data de mai sus și te anunțăm în aplicație când schimbarea este importantă.']]},
+ terms:{title:'Termeni și condiții',date:'Versiune din 16 decembrie 2026',sec:[
+  ['Serviciul','CarCost RO te ajută să urmărești costurile vehiculelor tale. Există planul Free (o mașină) și planul Premium (9,99 lei/lună sau 89,99 lei/an). Premium nu poate fi cumpărat încă, iar unele funcții listate la el sunt marcate „în curând".'],
+  ['Contul tău','Folosește un email real și păstrează parola în siguranță. Ești responsabil pentru activitatea din contul tău. Un cont este pentru o singură persoană.'],
+  ['Datele tale','Datele introduse rămân ale tale. Ne dai dreptul să le stocăm și să le afișăm doar pentru a-ți furniza serviciul. Nu încărca conținut ilegal sau care aparține altcuiva.'],
+  ['Calcule orientative','Costul pe km, consumul și celelalte cifre sunt calculate din datele introduse de tine și au caracter informativ. Nu sunt consultanță financiară, fiscală sau contabilă. Verifică datele importante.'],
+  ['Disponibilitate','Serviciul este oferit „ca atare". Pot exista întreruperi sau erori. Dacă ai nevoie de păstrarea strictă a unor date, păstrează și o copie proprie.'],
+  ['Plăți și abonamente','Nu percepem nicio taxă acum. Înainte de orice plată îți vom arăta clar prețul, perioada, modul de reziliere și drepturile tale de consumator.'],
+  ['Încetare','Îți poți șterge contul oricând din Setări. Putem suspenda conturile folosite abuziv sau ilegal.'],
+  ['Răspundere','În limitele permise de lege, nu răspundem pentru pierderi indirecte sau pentru decizii luate pe baza cifrelor din aplicație. Nu excludem răspunderea acolo unde legea nu permite acest lucru.'],
+  ['Legea aplicabilă','Legea română. Drepturile obligatorii ale consumatorilor rămân neatinse.'],
+  ['Modificări','Putem actualiza acești termeni. Data versiunii este afișată mai sus.']]},
+ install:{title:'Instalează aplicația',ios:'iPhone',
+  iosSteps:['Deschide aplicația în Safari, nu în browserul altei aplicații (Gmail, WhatsApp, Facebook).','Atinge butonul Partajare (pătratul cu săgeată în sus), în bara de jos. Dacă nu îl vezi, atinge întâi butonul ··· din bara de jos, apoi Partajare.','Derulează lista și alege „Adaugă la ecranul principal" (Add to Home Screen).','Lasă numele „CarCost RO" și atinge „Adaugă".','Deschide aplicația din pictograma nouă de pe ecranul principal. Se va deschide pe tot ecranul, ca orice aplicație.'],
+  note:'Aplicația instalată păstrează contul și datele tale. Dacă ai deschis-o înainte în browser, autentifică-te o singură dată și în varianta instalată.'}},
+en:{
+ privacy:{title:'Privacy policy',date:'Version of 16 December 2026',sec:[
+  ['Who we are','CarCost RO is a web app for tracking car costs. {who}'],
+  ['What data we collect','Account: your email address, your password (kept by the sign-in service only in encrypted form) and your name if you enter it. Data you enter: vehicles (make, model, year, odometer and, if you add them, VIN, registration number and purchase price), expenses, fuel entries, reminders and photos you add (vehicle, receipts). Preferences: language, theme and currency. If you tap "Notify me" on the plans screen, we keep the fact that you are interested in Premium.'],
+  ['Why we use it','Only to provide the service: to show and calculate the costs of your vehicles and let you sign in on several devices (performance of a contract, Art. 6(1)(b) GDPR). We do not sell data, show advertising or profile you.'],
+  ['Who processes it','Supabase: sign-in, the database and sending confirmation emails. GitHub Pages: hosts the app files. Google Fonts (the Inter font) and jsDelivr (a code library): they receive your IP address when the app loads. We use no traffic analytics and no tracking cookies.'],
+  ['What stays in your browser','Your browser keeps your sign-in session and preferences (local storage). They are needed for the app to work and are not used for tracking.'],
+  ['How long we keep data','As long as you have an account. When you delete your account (Settings, "Delete account and data"), your data is permanently deleted from the database. The provider\'s backups may persist for a limited time.'],
+  ['Your rights','You have the right of access, rectification, erasure, restriction, portability and objection. You can correct and delete data directly in the app. For a copy of your data or other requests, write to the contact address. You can complain to the Romanian data protection authority, ANSPDCP (dataprotection.ro).'],
+  ['Security','The connection is encrypted (HTTPS) and in the database each user can reach only their own rows. No platform can guarantee absolute security.'],
+  ['Children','The app is not intended for people under 16.'],
+  ['Changes','If we change this policy we update the date above and tell you in the app when the change is important.']]},
+ terms:{title:'Terms and conditions',date:'Version of 16 December 2026',sec:[
+  ['The service','CarCost RO helps you track your vehicle costs. There is a Free plan (one vehicle) and a Premium plan (9.99 RON/month or 89.99 RON/year). Premium cannot be bought yet, and some features listed under it are marked "coming soon".'],
+  ['Your account','Use a real email and keep your password safe. You are responsible for activity in your account. One account is for one person.'],
+  ['Your data','The data you enter stays yours. You allow us to store and display it only to provide you the service. Do not upload illegal content or content that belongs to someone else.'],
+  ['Indicative calculations','Cost per km, consumption and the other figures are calculated from the data you enter and are for information only. They are not financial, tax or accounting advice. Check important data.'],
+  ['Availability','The service is provided "as is". There may be interruptions or errors. If you need certain data kept strictly, keep your own copy too.'],
+  ['Payments and subscriptions','We charge nothing now. Before any payment we will show you the price, the period, how to cancel and your consumer rights clearly.'],
+  ['Ending use','You can delete your account at any time in Settings. We may suspend accounts used abusively or unlawfully.'],
+  ['Liability','Within the limits allowed by law, we are not liable for indirect losses or for decisions made from the figures in the app. We do not exclude liability where the law does not allow it.'],
+  ['Governing law','Romanian law. Mandatory consumer rights remain unaffected.'],
+  ['Changes','We may update these terms. The version date is shown above.']]},
+ install:{title:'Install the app',ios:'iPhone',
+  iosSteps:['Open the app in Safari, not in another app\'s browser (Gmail, WhatsApp, Facebook).','Tap the Share button (the square with an arrow pointing up) in the bottom bar. If you do not see it, tap the ··· button in the bottom bar first, then Share.','Scroll the list and choose "Add to Home Screen".','Keep the name "CarCost RO" and tap "Add".','Open the app from the new icon on your Home Screen. It opens full screen like any app.'],
+  note:'The installed app keeps your account and data. If you used it in the browser before, sign in once more in the installed version.'}}
+};
+const isStandalone=()=>{try{return window.navigator.standalone===true||(typeof window.matchMedia==='function'&&window.matchMedia('(display-mode: standalone)').matches);}catch(e){return false;}};
+const INSTK='carcost-install-dismissed';
+const installDismissed=()=>{try{return localStorage.getItem(INSTK)==='1';}catch(e){return false;}};
+const isIOS=()=>{try{return /iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);}catch(e){return false;}};
+const isAndroid=()=>{try{return /Android/.test(navigator.userAgent);}catch(e){return false;}};
+const playUrl=()=>(CFG&&CFG.playUrl)||'';
+function installCard(){
+  if(isStandalone()||installDismissed())return '';
+  if(isIOS())return '<div class="card" style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:12px;align-items:flex-start"><span class="ico">'+ic('home')+'</span><div class="grow"><div class="t1" style="white-space:normal">'+esc(t('in.banner'))+'</div><div class="t2" style="white-space:normal">'+esc(t('in.bannerText'))+'</div></div></div><div class="btns"><button class="btn primary" data-act="install">'+esc(t('in.show'))+'</button><button class="btn" data-act="dismissInstall">'+esc(t('in.later'))+'</button></div></div>';
+  if(isAndroid()&&playUrl())return '<div class="card" style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:12px;align-items:flex-start"><span class="ico">'+ic('car')+'</span><div class="grow"><div class="t1" style="white-space:normal">'+esc(t('in.play'))+'</div><div class="t2" style="white-space:normal">'+esc(t('in.playText'))+'</div></div></div><div class="btns"><a class="btn primary" href="'+esc(playUrl())+'" target="_blank" rel="noopener" style="text-decoration:none">'+esc(t('in.play'))+'</a><button class="btn" data-act="dismissInstall">'+esc(t('in.later'))+'</button></div></div>';
+  return '';
+}
+function openInstall(){
+  const L=LEGAL[S.lang].install;
+  const body='<ol class="steps">'+L.iosSteps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><p class="hint">'+esc(L.note)+'</p>';
+  openSheet(L.title,body,'<button class="btn primary" data-act="close">'+esc(t('close'))+'</button>');
+}
+function legalWho(){
+  const c=CFG||{},p=[];
+  if(c.operator)p.push((S.lang==='ro'?'Operatorul datelor: ':'Data controller: ')+c.operator+'.');
+  if(c.email)p.push((S.lang==='ro'?'Contact: ':'Contact: ')+c.email+'.');
+  return p.join(' ');
+}
+const PAYTXT={
+ ro:{priv:' Plățile sunt procesate de Stripe. Datele cardului ajung direct la Stripe și nu sunt stocate de noi. Păstrăm doar identificatorul clientului Stripe, starea abonamentului și data reînnoirii.',
+  serv:'CarCost RO te ajută să urmărești costurile vehiculelor tale. Există planul Free (o mașină) și planul Premium (abonament lunar sau anual, cu prețurile afișate în aplicație). Unele funcții listate la Premium sunt marcate „în curând".',
+  pay:'Premium este un abonament care se reînnoiește automat la sfârșitul fiecărei perioade (lună sau an), până îl anulezi din „Gestionează abonamentul". Prețul și perioada sunt afișate înainte de plată. Plata este procesată de Stripe. Drepturile tale legale de consumator rămân neatinse.'},
+ en:{priv:' Payments are processed by Stripe. Card details go straight to Stripe and are not stored by us. We keep only the Stripe customer identifier, the subscription status and the renewal date.',
+  serv:'CarCost RO helps you track your vehicle costs. There is a Free plan (one vehicle) and a Premium plan (monthly or yearly subscription, with prices shown in the app). Some features listed under Premium are marked "coming soon".',
+  pay:'Premium is a subscription that renews automatically at the end of each period (month or year) until you cancel it under "Manage subscription". The price and period are shown before you pay. Payment is processed by Stripe. Your statutory consumer rights remain unaffected.'}};
+function legalSections(kind,L){
+  const sec=L.sec.map(x=>x.slice());
+  if(payOn()){
+    const P=PAYTXT[S.lang];
+    if(kind==='privacy')sec[3][1]+=P.priv;
+    else{sec[0][1]=P.serv;sec[5][1]=P.pay;}
+  }
+  return sec;
+}
+function openLegal(kind){
+  const L=LEGAL[S.lang][kind],who=legalWho(),secs=legalSections(kind,L);
+  const body='<div class="legal"><p class="hint">'+esc(L.date)+'</p>'+secs.map(x=>'<h3>'+esc(x[0])+'</h3><p>'+esc(x[1].replace('{who}',who)).trim()+'</p>').join('')+'</div>';
+  openSheet(L.title,body,'<button class="btn primary" data-act="close">'+esc(t('close'))+'</button>');
+}
+function infoBlock(){
+  const row=(act,v,ico,label)=>'<button class="row" data-act="'+act+'"'+(v?' data-v="'+v+'"':'')+'><span class="ico">'+ic(ico)+'</span><span class="grow"><div class="t1">'+esc(label)+'</div></span>'+ic('chev',18)+'</button>';
+  const inst=isIOS()?row('install','','home',t('in.how')):(isAndroid()&&playUrl()?'<a class="row" href="'+esc(playUrl())+'" target="_blank" rel="noopener"><span class="ico">'+ic('car')+'</span><span class="grow"><div class="t1">'+esc(t('in.play'))+'</div></span>'+ic('chev',18)+'</a>':'');
+  return '<div class="sect">'+esc(t('set.info'))+'</div><div class="card"><div class="list">'+inst+row('legal','privacy','shield',LEGAL[S.lang].privacy.title)+row('legal','terms','file',LEGAL[S.lang].terms.title)+'</div></div>';
+}
+function legalLinks(){
+  return '<p class="small muted" style="text-align:center">'+esc(t('lg.agree'))+'</p><div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap"><button class="link" type="button" data-act="legal" data-v="terms">'+esc(LEGAL[S.lang].terms.title)+'</button><button class="link" type="button" data-act="legal" data-v="privacy">'+esc(LEGAL[S.lang].privacy.title)+'</button></div>';
+}
+
 /* ---------- plans ---------- */
+const PRICES={RON:{m:9.99,y:89.99},EUR:{m:1.99,y:17.99},USD:{m:2.29,y:19.99},GBP:{m:1.79,y:15.99}};
+const PAYK='carcost-checkout-ts';
 const planOf=()=>S.plan==='premium'?'premium':'free';
 const planLabel=()=>t('pl.'+planOf());
+const payOn=()=>!!(HAS&&CFG&&CFG.payments);
+const planCur=()=>PRICES[S.defCur]?S.defCur:'RON';
+const fmtPrice=(x,c)=>c==='RON'?num(x,2)+' '+(S.lang==='ro'?'lei':'RON'):moneyF(x,c);
 function canAddVehicle(){return !CLOUD||planOf()==='premium'||S.vehicles.length<1;}
 function openPlans(reason){
-  const cu=S.lang==='ro'?'lei':'RON',cur=planOf();
-  const price=n=>'<div class="num pr">'+esc(num(n,2))+' <small>'+esc(cu+t('pl.perMonth'))+'</small></div>';
+  const cur=planOf(),pc=planCur(),P=PRICES[pc],pay=payOn();
   const list=a=>'<ul class="plist">'+a.map(f=>'<li>'+ic('check',16)+'<span>'+esc(t(f[0]))+(f[1]?' <span class="pill warn">'+esc(t('pl.soon'))+'</span>':'')+'</span></li>').join('')+'</ul>';
-  const card=(id,name,pr,feats,soonPill)=>'<div class="card plan"><div class="sec-h" style="margin:0"><h2>'+esc(name)+'</h2>'+(cur===id?'<span class="pill ok">'+esc(t('pl.current'))+'</span>':soonPill?'<span class="pill warn">'+esc(t('pl.soon'))+'</span>':'')+'</div>'+pr+list(feats)+
-    (id==='free'||cur===id?'':'<button class="btn" data-act="notifyPlan" data-v="'+id+'" style="flex:none;margin-top:12px">'+ic('bell',18)+esc(t('pl.notify'))+'</button>')+'</div>';
-  const body=(reason==='limit'?'<div class="alert" role="status">'+esc(t('pl.limit'))+'</div>':'')+
-    card('free',t('pl.free'),'<div class="num pr">0 <small>'+esc(cu)+'</small></div>',[['pl.f.one'],['pl.f.track'],['pl.f.cpk']])+
-    card('premium',t('pl.premium'),price(14.99),[['pl.f.multi'],['pl.f.stats',1],['pl.f.pdf',1],['pl.f.hist',1]])+
-    card('pro',t('pl.pro'),price(29.99),[['pl.f.all'],['pl.f.analysis',1],['pl.f.compare',1],['pl.f.alerts',1]],true)+
-    '<p class="hint">'+esc(t('pl.noPay'))+'</p>';
+  const save=Math.round((1-P.y/(12*P.m))*100);
+  const free='<div class="card plan"><div class="sec-h" style="margin:0"><h2>'+esc(t('pl.free'))+'</h2>'+(cur==='free'?'<span class="pill ok">'+esc(t('pl.current'))+'</span>':'')+'</div><div class="num pr">0 <small>'+esc(pc==='RON'?(S.lang==='ro'?'lei':'RON'):pc)+'</small></div>'+list([['pl.f.one'],['pl.f.track'],['pl.f.cpk']])+'</div>';
+  let act='';
+  if(cur==='premium'){
+    act=(S.planRenews?'<p class="small muted" style="margin-top:12px">'+esc(t('pl.renews',{d:fmtDate(S.planRenews.slice(0,10))}))+'</p>':'')+(pay?'<button class="btn" data-act="portal" style="flex:none;margin-top:12px">'+esc(t('pl.manage'))+'</button>':'');
+  }else if(pay){
+    act='<div style="display:flex;flex-direction:column;gap:12px;margin-top:12px"><button class="btn primary" data-act="checkout" data-v="year" style="flex:none;min-height:56px;flex-direction:column;gap:2px"><span>'+esc(t('pl.yearly')+' · '+fmtPrice(P.y,pc))+'</span><span style="font-size:12px;font-weight:500;opacity:.9">'+esc(t('pl.save',{n:save}))+'</span></button><button class="btn" data-act="checkout" data-v="month" style="flex:none">'+esc(t('pl.monthly')+' · '+fmtPrice(P.m,pc))+'</button></div><p class="hint" style="margin-top:8px">'+esc(t('pl.cancelNote'))+'</p>';
+  }else{
+    act='<button class="btn" data-act="notifyPlan" data-v="premium" style="flex:none;margin-top:12px">'+ic('bell',18)+esc(t('pl.notify'))+'</button>';
+  }
+  const prem='<div class="card plan"><div class="sec-h" style="margin:0"><h2>'+esc(t('pl.premium'))+'</h2>'+(cur==='premium'?'<span class="pill ok">'+esc(t('pl.current'))+'</span>':'')+'</div><div class="num pr">'+esc(fmtPrice(P.m,pc))+' <small>'+esc(t('pl.perMonth'))+'</small></div><div class="small muted">'+esc(t('pl.orYear',{p:fmtPrice(P.y,pc)}))+'</div>'+list([['pl.f.multi'],['pl.f.stats',1],['pl.f.pdf',1],['pl.f.hist',1]])+act+'</div>';
+  const body=(reason==='limit'?'<div class="alert" role="status">'+esc(t('pl.limit'))+'</div>':'')+free+prem+(pay?'':'<p class="hint">'+esc(t('pl.noPay'))+'</p>');
   openSheet(t('pl.title'),body,'<button class="btn primary" data-act="close">'+esc(t('close'))+'</button>');
 }
 async function notifyPlan(plan){
   if(!CLOUD){toast(t('pl.needAcct'),'bad');return;}
   try{const r=await SB.from('plan_interest').upsert({user_id:CLOUD.user.id,plan:plan});if(r.error)throw r.error;toast(t('pl.notified'));}
   catch(e){toast(t('a.generic'),'bad');}
+}
+async function goStripe(fn,body){
+  if(!CLOUD){toast(t('pl.signFirst'),'bad');return;}
+  toast(t('pl.opening'));
+  try{
+    const r=await SB.functions.invoke(fn,{body:body});
+    if(r.error||!r.data||!r.data.url)throw (r.error||new Error('no url'));
+    try{localStorage.setItem(PAYK,String(Date.now()));}catch(e){}
+    location.href=r.data.url;
+  }catch(e){toast(t('pl.payFail'),'bad');}
+}
+const startCheckout=interval=>goStripe('create-checkout',{interval:interval==='year'?'year':'month',currency:planCur(),lang:S.lang});
+const openPortal=()=>goStripe('billing-portal',{});
+async function refreshPlan(tries){
+  for(let i=0;i<(tries||1);i++){
+    try{
+      const r=await SB.from('profiles').select('plan,plan_renews_at').eq('id',CLOUD.user.id).maybeSingle();
+      if(r.data&&r.data.plan==='premium'){S.plan='premium';S.planRenews=r.data.plan_renews_at||'';try{localStorage.removeItem(PAYK);}catch(e){}closeSheet();render();toast(t('pl.active'));return true;}
+    }catch(e){}
+    if(i<tries-1)await new Promise(x=>setTimeout(x,2500));
+  }
+  return false;
+}
+function handlePaidReturn(){
+  try{
+    const q=new URLSearchParams(location.search||'');const v=q.get('paid');
+    if(v==null)return;
+    history.replaceState(null,'',location.pathname+(location.hash||''));
+    if(v==='1'){toast(t('pl.thanks'));refreshPlan(8);}
+  }catch(e){}
 }
 
 /* ---------- events ---------- */
@@ -1154,7 +1305,7 @@ const ACT={
   pickVeh(){openVehPicker();},
   setVeh(el){S.sel=el.dataset.v;save();closeSheet();render();},
   period(el){S.period=el.dataset.v;save();render();},
-  addExpense(){openExpense();},addFuel(){openFuel();},addVehicle(){if(!canAddVehicle()){closeSheet();openPlans('limit');return;}openVehicle();},plans(){openPlans();},notifyPlan(el){notifyPlan(el.dataset.v);},editVehicle(el){openVehicle(el.dataset.id);},
+  addExpense(){openExpense();},addFuel(){openFuel();},addVehicle(){if(!canAddVehicle()){closeSheet();openPlans('limit');return;}openVehicle();},plans(){openPlans();},checkout(el){startCheckout(el.dataset.v);},portal(){openPortal();},install(){closeSheet();openInstall();},legal(el){openLegal(el.dataset.v);},dismissInstall(){try{localStorage.setItem(INSTK,'1');}catch(e){}render();},notifyPlan(el){notifyPlan(el.dataset.v);},editVehicle(el){openVehicle(el.dataset.id);},
   addRem(){openRem();},editRem(el){openRem(el.dataset.id);},doneRem(el){completeReminder(el.dataset.id);},
   viewTx(el){openTx(el.dataset.id);},
   editExp(el){openExpense(el.dataset.id);},editFuelFromTx(el){openFuel(el.dataset.id);},
@@ -1203,7 +1354,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['ho
 document.addEventListener('submit',e=>{const k=e.target.dataset&&e.target.dataset.submit;if(!k)return;e.preventDefault();if(k==='auth')authSubmit();else if(k==='recovery')recoverySubmit();});
 applyTheme();
 {const h=location.hash.slice(1);if(['home','fuel','expenses','history','garage'].includes(h))UI.tab=h;}
-if(window.CARCOST_TEST)window.CARCOST_TEST.api={canAdd:()=>canAddVehicle(),openPlans,notify:notifyPlan,S:()=>S,save,render,enterCloud,snap:()=>SNAP,ui:()=>UI,sync:()=>runSyncNow(),t,go};
+if(window.CARCOST_TEST)window.CARCOST_TEST.api={legal:openLegal,install:openInstall,canAdd:()=>canAddVehicle(),openPlans,notify:notifyPlan,startCheckout,openPortal,refreshPlan,handlePaidReturn,payOn,S:()=>S,save,render,enterCloud,snap:()=>SNAP,ui:()=>UI,sync:()=>runSyncNow(),t,go};
 if(HAS)bootCloud();else render();
 })();
 </script>
